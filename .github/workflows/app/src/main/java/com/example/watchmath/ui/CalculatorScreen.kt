@@ -1,49 +1,46 @@
 package com.example.watchmath.ui
 
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.example.watchmath.MathEngine
+import androidx.compose.ui.unit.sp
 
 @Composable
 fun CalculatorScreen() {
-    var text by remember { mutableStateOf("") }
-    var result by remember { mutableStateOf("") }
+    var message by remember { mutableStateOf("WatchMath готов") }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
     ) {
-        Text(text = "WatchMath")
-        Spacer(modifier = Modifier.height(16.dp))
-        Text(text = text)
-        Spacer(modifier = Modifier.height(16.dp))
-        Text(text = result)
-        Spacer(modifier = Modifier.height(16.dp))
+        Text(
+            text = message,
+            fontSize = 16.sp,
+            color = Color.White
+        )
 
-        Row {
-            Button(onClick = { text += "1" }) { Text("1") }
-            Spacer(modifier = Modifier.width(8.dp))
-            Button(onClick = { text += "2" }) { Text("2") }
-            Spacer(modifier = Modifier.width(8.dp))
-            Button(onClick = { text += "3" }) { Text("3") }
-        }
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Row {
-            Button(onClick = { text += "+" }) { Text("+") }
-            Spacer(modifier = Modifier.width(8.dp))
-            Button(onClick = { text += "-" }) { Text("-") }
-            Spacer(modifier = Modifier.width(8.dp))
-            Button(onClick = {
-                result = MathEngine.calculate(text)
-            }) { Text("=") }
+        Button(
+            onClick = {
+                message = "Используй меню WatchMath"
+            },
+            modifier = Modifier.padding(top = 12.dp)
+        ) {
+            Text("Открыть")
         }
     }
 }
