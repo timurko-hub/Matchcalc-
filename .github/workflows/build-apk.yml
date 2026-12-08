@@ -42,7 +42,7 @@ jobs:
             exit 1
           fi
 
-      - name: Создать settings.gradle.kts внутри проекта
+      - name: Создать settings.gradle.kts с версиями плагинов
         run: |
           cat > .github/workflows/app/settings.gradle.kts <<'EOF'
           pluginManagement {
@@ -50,6 +50,11 @@ jobs:
                   google()
                   mavenCentral()
                   gradlePluginPortal()
+              }
+
+              plugins {
+                  id("com.android.application") version "8.5.2"
+                  id("org.jetbrains.kotlin.android") version "1.9.24"
               }
           }
 
@@ -62,7 +67,6 @@ jobs:
           }
 
           rootProject.name = "WatchMath"
-          include(":app")
           EOF
 
       - name: Создать gradle.properties внутри проекта
