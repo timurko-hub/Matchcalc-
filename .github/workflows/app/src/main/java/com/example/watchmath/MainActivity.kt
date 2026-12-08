@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -47,19 +46,23 @@ fun WatchMathApp() {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(18.dp),
+            .padding(14.dp),
         contentAlignment = Alignment.Center
     ) {
         when (screen) {
             "menu" -> MenuScreen(
                 onFractions = { screen = "fractions" },
+                onRational = { screen = "rational" },
                 onLinear = { screen = "linear" },
                 onQuadratic = { screen = "quadratic" },
+                onSystem = { screen = "system" },
                 onFormulas = { screen = "formulas" }
             )
             "fractions" -> FractionsScreen { screen = "menu" }
+            "rational" -> RationalScreen { screen = "menu" }
             "linear" -> LinearScreen { screen = "menu" }
             "quadratic" -> QuadraticScreen { screen = "menu" }
+            "system" -> SystemScreen { screen = "menu" }
             "formulas" -> FormulasScreen { screen = "menu" }
         }
     }
@@ -68,8 +71,10 @@ fun WatchMathApp() {
 @Composable
 fun MenuScreen(
     onFractions: () -> Unit,
+    onRational: () -> Unit,
     onLinear: () -> Unit,
     onQuadratic: () -> Unit,
+    onSystem: () -> Unit,
     onFormulas: () -> Unit
 ) {
     Column(
@@ -81,7 +86,7 @@ fun MenuScreen(
     ) {
         Text(
             text = "WatchMath",
-            fontSize = 20.sp,
+            fontSize = 18.sp,
             color = Color.White,
             textAlign = TextAlign.Center
         )
@@ -89,8 +94,10 @@ fun MenuScreen(
         SpacerSmall()
 
         RoundButton("Дроби", onFractions)
-        RoundButton("Линейное", onLinear)
+        RoundButton("Дроби с x", onRational)
+        RoundButton("Уравнение", onLinear)
         RoundButton("Квадратное", onQuadratic)
+        RoundButton("Система", onSystem)
         RoundButton("Формулы", onFormulas)
     }
 }
@@ -110,7 +117,7 @@ fun FractionsScreen(onBack: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Text("Дроби", fontSize = 18.sp, color = Color.White)
+        Text("Дроби", fontSize = 16.sp, color = Color.White)
 
         SpacerSmall()
 
@@ -128,60 +135,126 @@ fun FractionsScreen(onBack: () -> Unit) {
 
         Row {
             RoundButton("+") {
-                result = try {
-                    MathEngine.addFractions(
-                        Fraction(numerator1.toInt(), denominator1.toInt()),
-                        Fraction(numerator2.toInt(), denominator2.toInt())
-                    ).toString()
-                } catch (e: Exception) {
-                    "Ошибка"
+                result = safe {
+                    MathEngine.fractionSteps(
+                        numerator1.toInt(),
+                        denominator1.toInt(),
+                        numerator2.toInt(),
+                        denominator2.toInt(),
+                        "+"
+                    )
                 }
             }
 
             RoundButton("-") {
-                result = try {
-                    MathEngine.subtractFractions(
-                        Fraction(numerator1.toInt(), denominator1.toInt()),
-                        Fraction(numerator2.toInt(), denominator2.toInt())
-                    ).toString()
-                } catch (e: Exception) {
-                    "Ошибка"
+                result = safe {
+                    MathEngine.fractionSteps(
+                        numerator1.toInt(),
+                        denominator1.toInt(),
+                        numerator2.toInt(),
+                        denominator2.toInt(),
+                        "-"
+                    )
                 }
             }
         }
 
         Row {
             RoundButton("×") {
-                result = try {
-                    MathEngine.multiplyFractions(
-                        Fraction(numerator1.toInt(), denominator1.toInt()),
-                        Fraction(numerator2.toInt(), denominator2.toInt())
-                    ).toString()
-                } catch (e: Exception) {
-                    "Ошибка"
+                result = safe {
+                    MathEngine.fractionSteps(
+                        numerator1.toInt(),
+                        denominator1.toInt(),
+                        numerator2.toInt(),
+                        denominator2.toInt(),
+                        "×"
+                    )
                 }
             }
 
             RoundButton("÷") {
-                result = try {
-                    MathEngine.divideFractions(
-                        Fraction(numerator1.toInt(), denominator1.toInt()),
-                        Fraction(numerator2.toInt(), denominator2.toInt())
-                    ).toString()
-                } catch (e: Exception) {
-                    "Ошибка"
+                result = safe {
+                    MathEngine.fractionSteps(
+                        numerator1.toInt(),
+                        denominator1.toInt(),
+                        numerator2.toInt(),
+                        denominator2.toInt(),
+                        "÷"
+                    )
                 }
             }
         }
 
         SpacerSmall()
 
-        Text(
-            text = result,
-            fontSize = 16.sp,
-            color = Color.White,
-            textAlign = TextAlign.Center
-        )
+        StepText(result)
+
+        SpacerSmall()
+
+        RoundButton("Назад", onBack)
+    }
+}
+
+@Composable
+fun RationalScreen(onBack: () -> Unit) {
+    var a by remember { mutableStateOf("1") }
+    var b by remember { mutableStateOf("2") }
+    var c by remember { mutableStateOf("3") }
+    var d by remember { mutableStateOf("1") }
+    var e by remember { mutableStateOf("1") }
+    var f by remember { mutableStateOf("4") }
+    var result by remember { mutableStateOf("") }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState()),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text("Дроби с x", fontSize = 16.sp, color = Color.White)
+
+        SpacerSmall()
+
+        Row {
+            SmallField(a) { a = it }
+            SmallField(b) { b = it }
+            SmallField(c) { c = it }
+        }
+
+        Row {
+            SmallField(d) { d = it }
+            SmallField(e) { e = it }
+            SmallField(f) { f = it }
+        }
+
+        SpacerSmall()
+
+        Row {
+            RoundButton("+") {
+                result = safe {
+                    MathEngine.rationalXSteps(
+                        a.toInt(), b.toInt(), c.toInt(),
+                        d.toInt(), e.toInt(), f.toInt(),
+                        "+"
+                    )
+                }
+            }
+
+            RoundButton("-") {
+                result = safe {
+                    MathEngine.rationalXSteps(
+                        a.toInt(), b.toInt(), c.toInt(),
+                        d.toInt(), e.toInt(), f.toInt(),
+                        "-"
+                    )
+                }
+            }
+        }
+
+        SpacerSmall()
+
+        StepText(result)
 
         SpacerSmall()
 
@@ -192,7 +265,9 @@ fun FractionsScreen(onBack: () -> Unit) {
 @Composable
 fun LinearScreen(onBack: () -> Unit) {
     var a by remember { mutableStateOf("2") }
-    var b by remember { mutableStateOf("-4") }
+    var b by remember { mutableStateOf("3") }
+    var c by remember { mutableStateOf("1") }
+    var d by remember { mutableStateOf("7") }
     var result by remember { mutableStateOf("") }
 
     Column(
@@ -202,31 +277,36 @@ fun LinearScreen(onBack: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Text("ax + b = 0", fontSize = 16.sp, color = Color.White)
+        Text("ax + b = cx + d", fontSize = 14.sp, color = Color.White)
 
         SpacerSmall()
 
-        SmallField(a) { a = it }
-        SmallField(b) { b = it }
+        Row {
+            SmallField(a) { a = it }
+            SmallField(b) { b = it }
+        }
+
+        Row {
+            SmallField(c) { c = it }
+            SmallField(d) { d = it }
+        }
 
         SpacerSmall()
 
         RoundButton("Решить") {
-            result = try {
-                MathEngine.solveLinear(a.toDouble(), b.toDouble())
-            } catch (e: Exception) {
-                "Ошибка"
+            result = safe {
+                MathEngine.linearSteps(
+                    a.toInt(),
+                    b.toInt(),
+                    c.toInt(),
+                    d.toInt()
+                )
             }
         }
 
         SpacerSmall()
 
-        Text(
-            text = result,
-            fontSize = 14.sp,
-            color = Color.White,
-            textAlign = TextAlign.Center
-        )
+        StepText(result)
 
         SpacerSmall()
 
@@ -248,7 +328,7 @@ fun QuadraticScreen(onBack: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Text("ax² + bx + c = 0", fontSize = 15.sp, color = Color.White)
+        Text("ax² + bx + c = 0", fontSize = 14.sp, color = Color.White)
 
         SpacerSmall()
 
@@ -262,25 +342,72 @@ fun QuadraticScreen(onBack: () -> Unit) {
         SpacerSmall()
 
         RoundButton("Решить") {
-            result = try {
-                MathEngine.solveQuadratic(
-                    a.toDouble(),
-                    b.toDouble(),
-                    c.toDouble()
+            result = safe {
+                MathEngine.quadraticSteps(
+                    a.toInt(),
+                    b.toInt(),
+                    c.toInt()
                 )
-            } catch (e: Exception) {
-                "Ошибка"
             }
         }
 
         SpacerSmall()
 
-        Text(
-            text = result,
-            fontSize = 13.sp,
-            color = Color.White,
-            textAlign = TextAlign.Center
-        )
+        StepText(result)
+
+        SpacerSmall()
+
+        RoundButton("Назад", onBack)
+    }
+}
+
+@Composable
+fun SystemScreen(onBack: () -> Unit) {
+    var a1 by remember { mutableStateOf("2") }
+    var b1 by remember { mutableStateOf("3") }
+    var c1 by remember { mutableStateOf("8") }
+    var a2 by remember { mutableStateOf("1") }
+    var b2 by remember { mutableStateOf("-1") }
+    var c2 by remember { mutableStateOf("1") }
+    var result by remember { mutableStateOf("") }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState()),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text("Система", fontSize = 16.sp, color = Color.White)
+
+        SpacerSmall()
+
+        Row {
+            SmallField(a1) { a1 = it }
+            SmallField(b1) { b1 = it }
+            SmallField(c1) { c1 = it }
+        }
+
+        Row {
+            SmallField(a2) { a2 = it }
+            SmallField(b2) { b2 = it }
+            SmallField(c2) { c2 = it }
+        }
+
+        SpacerSmall()
+
+        RoundButton("Решить") {
+            result = safe {
+                MathEngine.systemSteps(
+                    a1.toInt(), b1.toInt(), c1.toInt(),
+                    a2.toInt(), b2.toInt(), c2.toInt()
+                )
+            }
+        }
+
+        SpacerSmall()
+
+        StepText(result)
 
         SpacerSmall()
 
@@ -301,7 +428,7 @@ fun FormulasScreen(onBack: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Text("Формулы", fontSize = 18.sp, color = Color.White)
+        Text("Формулы", fontSize = 16.sp, color = Color.White)
 
         SpacerSmall()
 
@@ -313,53 +440,28 @@ fun FormulasScreen(onBack: () -> Unit) {
         SpacerSmall()
 
         RoundButton("(a+b)²") {
-            result = MathEngine.expandFormula(
-                "square_sum",
-                a.toDouble(),
-                b.toDouble()
-            )
+            result = MathEngine.formulaSteps("square_sum", a.toInt(), b.toInt())
         }
 
         RoundButton("(a-b)²") {
-            result = MathEngine.expandFormula(
-                "square_difference",
-                a.toDouble(),
-                b.toDouble()
-            )
+            result = MathEngine.formulaSteps("square_difference", a.toInt(), b.toInt())
         }
 
         RoundButton("a²-b²") {
-            result = MathEngine.expandFormula(
-                "difference_of_squares",
-                a.toDouble(),
-                b.toDouble()
-            )
+            result = MathEngine.formulaSteps("difference_of_squares", a.toInt(), b.toInt())
         }
 
         RoundButton("(a+b)³") {
-            result = MathEngine.expandFormula(
-                "cube_sum",
-                a.toDouble(),
-                b.toDouble()
-            )
+            result = MathEngine.formulaSteps("cube_sum", a.toInt(), b.toInt())
         }
 
         RoundButton("(a-b)³") {
-            result = MathEngine.expandFormula(
-                "cube_difference",
-                a.toDouble(),
-                b.toDouble()
-            )
+            result = MathEngine.formulaSteps("cube_difference", a.toInt(), b.toInt())
         }
 
         SpacerSmall()
 
-        Text(
-            text = result,
-            fontSize = 12.sp,
-            color = Color.White,
-            textAlign = TextAlign.Center
-        )
+        StepText(result)
 
         SpacerSmall()
 
@@ -375,12 +477,12 @@ fun RoundButton(
     Button(
         onClick = onClick,
         modifier = Modifier
-            .padding(4.dp)
-            .size(width = 78.dp, height = 42.dp)
+            .padding(3.dp)
+            .size(width = 82.dp, height = 38.dp)
     ) {
         Text(
             text = text,
-            fontSize = 12.sp,
+            fontSize = 11.sp,
             maxLines = 1
         )
     }
@@ -395,10 +497,10 @@ fun SmallField(
         value = value,
         onValueChange = onValueChange,
         modifier = Modifier
-            .padding(3.dp)
-            .size(width = 72.dp, height = 52.dp),
+            .padding(2.dp)
+            .size(width = 58.dp, height = 48.dp),
         textStyle = androidx.compose.ui.text.TextStyle(
-            fontSize = 14.sp,
+            fontSize = 12.sp,
             color = Color.White
         ),
         singleLine = true
@@ -406,6 +508,25 @@ fun SmallField(
 }
 
 @Composable
+fun StepText(text: String) {
+    Text(
+        text = text,
+        fontSize = 11.sp,
+        color = Color.White,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.padding(4.dp)
+    )
+}
+
+@Composable
 fun SpacerSmall() {
-    Box(modifier = Modifier.size(height = 8.dp, width = 1.dp))
+    Box(modifier = Modifier.size(height = 6.dp, width = 1.dp))
+}
+
+private inline fun safe(block: () -> String): String {
+    return try {
+        block()
+    } catch (e: Exception) {
+        "Ошибка: ${e.message}"
+    }
 }
