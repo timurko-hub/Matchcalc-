@@ -28,6 +28,16 @@ fun lcm(a: Int, b: Int): Int {
     return abs(a * b) / gcd(a, b)
 }
 
+fun formatNumber(value: Double): String {
+    val rounded = Math.round(value * 1000.0) / 1000.0
+
+    return if (rounded == Math.floor(rounded)) {
+        rounded.toLong().toString()
+    } else {
+        rounded.toString()
+    }
+}
+
 data class LinPoly(val a: Int, val b: Int) {
     fun add(other: LinPoly): LinPoly {
         return LinPoly(a + other.a, b + other.b)
@@ -269,7 +279,7 @@ object MathEngine {
         } else {
             val x = rightB.toDouble() / leftA.toDouble()
             steps.add("Делим обе части на " + leftA)
-            steps.add("x = " + format(x))
+            steps.add("x = " + formatNumber(x))
         }
 
         return steps.joinToString("\n")
@@ -293,13 +303,13 @@ object MathEngine {
             val x2 = (-b.toDouble() - sqrt(discriminant.toDouble())) / (2 * a)
 
             steps.add("D > 0, значит два корня")
-            steps.add("x₁ = " + format(x1))
-            steps.add("x₂ = " + format(x2))
+            steps.add("x₁ = " + formatNumber(x1))
+            steps.add("x₂ = " + formatNumber(x2))
         } else if (discriminant == 0) {
             val x = -b.toDouble() / (2 * a)
 
             steps.add("D = 0, значит один корень")
-            steps.add("x = " + format(x))
+            steps.add("x = " + formatNumber(x))
         } else {
             steps.add("D < 0, значит действительных корней нет")
         }
@@ -338,9 +348,9 @@ object MathEngine {
         steps.add("D = " + determinant)
         steps.add("Dx = " + determinantX)
         steps.add("Dy = " + determinantY)
-        steps.add("x = " + format(x))
-        steps.add("y = " + format(y))
-        steps.add("Ответ: x = " + format(x) + ", y = " + format(y))
+        steps.add("x = " + formatNumber(x))
+        steps.add("y = " + formatNumber(y))
+        steps.add("Ответ: x = " + formatNumber(x) + ", y = " + formatNumber(y))
 
         return steps.joinToString("\n")
     }
@@ -364,4 +374,30 @@ object MathEngine {
             steps.add("= " + result)
         }
 
-        if (type ==
+        if (type == "difference_of_squares") {
+            val result = (a + b) * (a - b)
+
+            steps.add("(a + b)(a - b) = a² - b²")
+            steps.add("a = " + a + ", b = " + b)
+            steps.add("= " + result)
+        }
+
+        if (type == "cube_sum") {
+            val result = a * a * a + 3 * a * a * b + 3 * a * b * b + b * b * b
+
+            steps.add("(a + b)³ = a³ + 3a²b + 3ab² + b³")
+            steps.add("a = " + a + ", b = " + b)
+            steps.add("= " + result)
+        }
+
+        if (type == "cube_difference") {
+            val result = a * a * a - 3 * a * a * b + 3 * a * b * b - b * b * b
+
+            steps.add("(a - b)³ = a³ - 3a²b + 3ab² - b³")
+            steps.add("a = " + a + ", b = " + b)
+            steps.add("= " + result)
+        }
+
+        return steps.joinToString("\n")
+    }
+}
