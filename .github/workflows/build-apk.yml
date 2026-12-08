@@ -30,9 +30,9 @@ jobs:
 
       - name: Найти проект
         run: |
-          A=$(find . -ipath "*/app/build.gradle.kts" -not -path "./.git/*" | head -n 1)
+          A=$(find . -ipath "*/app/build.gradle.kts" -not -path "./.git/*" -not -path "./.github/*" | head -n 1)
           if [ -z "$A" ]; then
-            echo "::error::Не найден app/build.gradle.kts"
+            echo "::error::Не найден app/build.gradle.kts вне папки .github"
             exit 1
           fi
           ROOT=$(dirname "$(dirname "$A")")
@@ -72,7 +72,7 @@ jobs:
         working-directory: ${{ env.ROOT }}
         run: |
           gradle assembleDebug --console=plain > build.log 2>&1 || {
-            grep -nE "^e:|What went wrong|Execution failed|error:" -A6 build.log | head -n 80
+            tail -n 70 build.log
             exit 1
           }
 
@@ -81,3 +81,10 @@ jobs:
         with:
           name: watchmath-apk
           path: '**/build/outputs/apk/debug/*.apk'
+
+      - name: Сохранить лог
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: '**/build.log'
