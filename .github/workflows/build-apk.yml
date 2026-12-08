@@ -28,48 +28,49 @@ jobs:
         with:
           gradle-version: 8.9
 
-      - name: Собрать APK
+      - name: Найти проект
         run: |
-          A=$(find . -ipath "*/app/build.gradle.kts" -not -path './.git/*' | head -n 1)
+          A=$(find . -ipath "*/app/build.gradle.kts" -not -path "./.git/*" | head -n 1)
           if [ -z "$A" ]; then
-            echo "::error::Не найден app/build.gradle.kts. Проверь имя и папку этого файла."
+            echo "::error::Не найден app/build.gradle.kts"
             exit 1
           fi
           ROOT=$(dirname "$(dirname "$A")")
-          echo "Корень проекта: $ROOT"
-          cd "$ROOT"
+          echo "ROOT=$ROOT" >> "$GITHUB_ENV"
 
-          cat > settings.gradle.kts <<'EOF'
-          pluginManagement {
-              repositories {
-                  google()
-                  mavenCentral()
-                  gradlePluginPortal()
-              }
-          }
-          dependencyResolutionManagement {
-              repositories {
-                  google()
-                  mavenCentral()
-              }
-          }
-          rootProject.name = "WatchMath"
-          include(":app")
-          EOF
+      - name: Создать корневые файлы
+        working-directory: ${{ env.ROOT }}
+        run: |
+          {
+            echo 'pluginManagement {'
+            echo '    repositories {'
+            echo '        google()'
+            echo '        mavenCentral()'
+            echo '        gradlePluginPortal()'
+            echo '    }'
+            echo '}'
+            echo 'dependencyResolutionManagement {'
+            echo '    repositories {'
+            echo '        google()'
+            echo '        mavenCentral()'
+            echo '    }'
+            echo '}'
+            echo 'rootProject.name = "WatchMath"'
+            echo 'include(":app")'
+          } > settings.gradle.kts
+          {
+            echo 'plugins {'
+            echo '    id("com.android.application") version "8.7.3" apply false'
+            echo '    id("org.jetbrains.kotlin.android") version "2.0.21" apply false'
+            echo '    id("org.jetbrains.kotlin.plugin.compose") version "2.0.21" apply false'
+            echo '}'
+          } > build.gradle.kts
+          echo 'org.gradle.jvmargs=-Xmx2048m' > gradle.properties
+          echo 'android.useAndroidX=true' >> gradle.properties
 
-          cat > build.gradle.kts <<'EOF'
-          plugins {
-              id("com.android.application") version "8.7.3" apply false
-              id("org.jetbrains.kotlin.android") version "2.0.21" apply false
-              id("org.jetbrains.kotlin.plugin.compose") version "2.0.21" apply false
-          }
-          EOF
-
-          printf 'org.gradle.jvmargs=-Xmx2048m
-android.useAndroidX=true
-' > gradle.properties
-
-          gradle assembleDebug --console=plain
+      - name: Собрать APK
+        working-directory: ${{ env.ROOT }}
+        run: gradle assembleDebug --console=plain
 
       - name: Сохранить APK
         uses: actions/upload-artifact@v4
