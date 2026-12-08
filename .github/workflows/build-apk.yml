@@ -42,7 +42,7 @@ jobs:
             exit 1
           fi
 
-      - name: Создать settings.gradle.kts с версиями плагинов
+      - name: Создать settings.gradle.kts с версиями всех плагинов
         run: |
           cat > .github/workflows/app/settings.gradle.kts <<'EOF'
           pluginManagement {
@@ -55,6 +55,7 @@ jobs:
               plugins {
                   id("com.android.application") version "8.5.2"
                   id("org.jetbrains.kotlin.android") version "1.9.24"
+                  id("org.jetbrains.kotlin.plugin.compose") version "1.9.24"
               }
           }
 
