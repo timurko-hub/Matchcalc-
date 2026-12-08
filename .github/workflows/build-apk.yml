@@ -42,9 +42,9 @@ jobs:
             exit 1
           fi
 
-      - name: Создать корневые файлы
+      - name: Создать settings.gradle.kts внутри проекта
         run: |
-          cat > settings.gradle.kts <<'EOF'
+          cat > .github/workflows/app/settings.gradle.kts <<'EOF'
           pluginManagement {
               repositories {
                   google()
@@ -65,14 +65,9 @@ jobs:
           include(":app")
           EOF
 
-          cat > build.gradle.kts <<'EOF'
-          plugins {
-              id("com.android.application") version "8.5.2" apply false
-              id("org.jetbrains.kotlin.android") version "1.9.24" apply false
-          }
-          EOF
-
-          cat > gradle.properties <<'EOF'
+      - name: Создать gradle.properties внутри проекта
+        run: |
+          cat > .github/workflows/app/gradle.properties <<'EOF'
           org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
           android.useAndroidX=true
           kotlin.code.style=official
