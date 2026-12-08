@@ -30,9 +30,9 @@ jobs:
 
       - name: Найти проект
         run: |
-          A=$(find . -ipath "*/app/build.gradle.kts" -not -path "./.git/*" -not -path "./.github/*" | head -n 1)
+          A=$(find . -ipath "*/app/build.gradle.kts" -not -path "./.git/*" | head -n 1)
           if [ -z "$A" ]; then
-            echo "::error::Не найден app/build.gradle.kts вне папки .github"
+            echo "::error::Не найден app/build.gradle.kts"
             exit 1
           fi
           ROOT=$(dirname "$(dirname "$A")")
