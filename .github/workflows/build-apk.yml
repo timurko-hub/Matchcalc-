@@ -76,7 +76,7 @@ jobs:
       - name: Собрать APK
         run: |
           cd .github/workflows/app
-          gradle assembleDebug --stacktrace
+          gradle -c settings.gradle.kts assembleDebug --stacktrace
 
       - name: Найти APK
         if: always()
