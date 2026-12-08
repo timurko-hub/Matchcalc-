@@ -23,21 +23,22 @@ object MathEngine {
             val token = tokens[index]
 
             when {
-                token == "(" -> {
+                token[0] == '(' -> {
                     operators.add('(')
                 }
 
-                token == ")" -> {
+                token[0] == ')' -> {
                     while (operators.isNotEmpty() && operators.last() != '(') {
                         applyOperator(values, operators)
                     }
                     if (operators.isNotEmpty()) operators.removeLast()
                 }
 
-                token == "+" || token == "-" || token == "*" || token == "/" -> {
+                token[0] == '+' || token[0] == '-' ||
+                token[0] == '*' || token[0] == '/' -> {
                     while (
                         operators.isNotEmpty() &&
-                        operators.last() != "(" &&
+                        operators.last() != '(' &&
                         priority(operators.last()) >= priority(token[0])
                     ) {
                         applyOperator(values, operators)
