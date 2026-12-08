@@ -2,9 +2,6 @@ name: Build Wear OS APK
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
 
 jobs:
   build:
@@ -15,7 +12,15 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Показать файлы
-        run: find . -not -path './.git/*' -type f | sort
+        run: |
+          echo "Текущая папка:"
+          pwd
+          echo "Файлы в корне:"
+          ls -la
+          echo "Файлы в .github/workflows:"
+          ls -la .github/workflows || true
+          echo "Файлы в .github/workflows/app:"
+          ls -la .github/workflows/app || true
 
       - name: Установить Java 17
         uses: actions/setup-java@v4
@@ -26,65 +31,79 @@ jobs:
       - name: Установить Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: 8.9
+          gradle-version: 8.7
 
       - name: Найти проект
         run: |
-          A=$(find . -ipath "*/app/build.gradle.kts" -not -path "./.git/*" | head -n 1)
-          if [ -z "$A" ]; then
-            echo "::error::Не найден app/build.gradle.kts"
+          if [ -f ".github/workflows/app/build.gradle.kts" ]; then
+            echo "Проект найден в .github/workflows/app"
+          else
+            echo "ОШИБКА: не найден .github/workflows/app/build.gradle.kts"
             exit 1
           fi
-          ROOT=$(dirname "$(dirname "$A")")
-          echo "ROOT=$ROOT" >> "$GITHUB_ENV"
 
       - name: Создать корневые файлы
-        working-directory: ${{ env.ROOT }}
         run: |
-          {
-            echo 'pluginManagement {'
-            echo '    repositories {'
-            echo '        google()'
-            echo '        mavenCentral()'
-            echo '        gradlePluginPortal()'
-            echo '    }'
-            echo '}'
-            echo 'dependencyResolutionManagement {'
-            echo '    repositories {'
-            echo '        google()'
-            echo '        mavenCentral()'
-            echo '    }'
-            echo '}'
-            echo 'rootProject.name = "WatchMath"'
-            echo 'include(":app")'
-          } > settings.gradle.kts
-          {
-            echo 'plugins {'
-            echo '    id("com.android.application") version "8.7.3" apply false'
-            echo '    id("org.jetbrains.kotlin.android") version "2.0.21" apply false'
-            echo '    id("org.jetbrains.kotlin.plugin.compose") version "2.0.21" apply false'
-            echo '}'
-          } > build.gradle.kts
-          echo 'org.gradle.jvmargs=-Xmx2048m' > gradle.properties
-          echo 'android.useAndroidX=true' >> gradle.properties
-
-      - name: Собрать APK
-        working-directory: ${{ env.ROOT }}
-        run: |
-          gradle assembleDebug --console=plain > build.log 2>&1 || {
-            tail -n 70 build.log
-            exit 1
+          cat > settings.gradle.kts <<'EOF'
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
           }
 
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+
+          rootProject.name = "WatchMath"
+          include(":app")
+          EOF
+
+          cat > build.gradle.kts <<'EOF'
+          plugins {
+              id("com.android.application") version "8.5.2" apply false
+              id("org.jetbrains.kotlin.android") version "1.9.24" apply false
+          }
+          EOF
+
+          cat > gradle.properties <<'EOF'
+          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+          android.useAndroidX=true
+          kotlin.code.style=official
+          EOF
+
+      - name: Собрать APK
+        run: |
+          cd .github/workflows/app
+          gradle assembleDebug --stacktrace
+
+      - name: Найти APK
+        if: always()
+        run: |
+          echo "Поиск APK..."
+          find . -type f -name "*.apk" -print || true
+
       - name: Сохранить APK
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: watchmath-apk
-          path: '**/build/outputs/apk/debug/*.apk'
+          path: |
+            .github/workflows/app/build/outputs/apk/debug/*.apk
+            **/build/outputs/apk/debug/*.apk
+          if-no-files-found: warn
 
       - name: Сохранить лог
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: build-log
-          path: '**/build.log'
+          path: |
+            .github/workflows/app/build/reports/
+            .github/workflows/app/app/build/reports/
