@@ -11,17 +11,6 @@ jobs:
       - name: Скачать проект
         uses: actions/checkout@v4
 
-      - name: Показать файлы
-        run: |
-          echo "Текущая папка:"
-          pwd
-          echo "Файлы в корне:"
-          ls -la
-          echo "Файлы в .github/workflows:"
-          ls -la .github/workflows || true
-          echo "Файлы в .github/workflows/app:"
-          ls -la .github/workflows/app || true
-
       - name: Установить Java 17
         uses: actions/setup-java@v4
         with:
@@ -83,21 +72,20 @@ jobs:
           cd .github/workflows/app
           gradle -c settings.gradle.kts assembleDebug --stacktrace
 
-      - name: Найти APK
-        if: always()
+      - name: Найти и скопировать APK
         run: |
-          echo "Поиск APK..."
-          find . -type f -name "*.apk" -print || true
+          mkdir -p apk-output
+          find . -type f -name "*.apk" -print
+          find . -type f -name "*.apk" -exec cp {} apk-output/ \;
+          echo "Файлы в apk-output:"
+          ls -la apk-output
 
       - name: Сохранить APK
-        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: watchmath-apk
-          path: |
-            .github/workflows/app/build/outputs/apk/debug/*.apk
-            **/build/outputs/apk/debug/*.apk
-          if-no-files-found: warn
+          path: apk-output/*
+          if-no-files-found: error
 
       - name: Сохранить лог
         if: always()
